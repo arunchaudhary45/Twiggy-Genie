@@ -3,6 +3,17 @@
 import { useState, type FormEvent } from "react";
 import type { PublicUserProfile, UserDiet } from "@/lib/types";
 
+const COMMON_ALLERGENS = [
+  "peanut",
+  "dairy",
+  "gluten",
+  "egg",
+  "soy",
+  "shellfish",
+  "tree_nut",
+  "sesame",
+];
+
 export function AuthCard({
   onAuthenticated,
 }: {
@@ -15,10 +26,16 @@ export function AuthCard({
   const [address, setAddress] = useState("Indiranagar 100ft Rd");
   const [city, setCity] = useState("Bengaluru");
   const [diet, setDiet] = useState<UserDiet>("veg");
-  const [allergens, setAllergens] = useState("");
+  const [selectedAllergens, setSelectedAllergens] = useState<string[]>([]);
   const [budget, setBudget] = useState("600");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+
+  function toggleAllergen(item: string) {
+    setSelectedAllergens((prev) =>
+      prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item]
+    );
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -37,10 +54,7 @@ export function AuthCard({
               address,
               city,
               diet,
-              allergens: allergens
-                .split(",")
-                .map((s) => s.trim())
-                .filter(Boolean),
+              allergens: selectedAllergens,
               budget: Number(budget),
             };
 
@@ -62,10 +76,46 @@ export function AuthCard({
     }
   }
 
+  async function handleQuickDemo() {
+    setError("");
+    setBusy(true);
+    try {
+      const demoEmail = `demo-${Date.now()}@twiggygenie.local`;
+      const res = await fetch("/api/auth/signup", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({
+          name: "Demo Foodie",
+          email: demoEmail,
+          password: "demopassword123",
+          address: "Indiranagar 100ft Rd",
+          city: "Bengaluru",
+          diet: "veg",
+          allergens: ["peanut"],
+          budget: 600,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setError(data.error || "Could not start demo session");
+        return;
+      }
+      onAuthenticated(data.user);
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div className="auth-page">
       <div className="auth-grid">
         <div className="auth-hero">
+          <div className="hero-badge">
+            <span className="live-dot" />
+            MCP Streamable HTTP · 12 Kitchens · 3 Cities
+          </div>
           <div className="brand">
             <span className="brand-dot">TG</span>
             Twiggy Genie
@@ -100,12 +150,11 @@ export function AuthCard({
           </div>
         </div>
 
-        <div className="card" style={{ padding: 24 }}>
-          <div style={{ display: "flex", gap: 8, marginBottom: 18 }}>
+        <div className="auth-card">
+          <div className="seg-tabs">
             <button
               type="button"
-              className={`btn ${mode === "login" ? "btn-primary" : ""}`}
-              style={{ flex: 1 }}
+              className={`seg-tab ${mode === "login" ? "seg-tab-active" : ""}`}
               onClick={() => {
                 setMode("login");
                 setError("");
@@ -115,8 +164,7 @@ export function AuthCard({
             </button>
             <button
               type="button"
-              className={`btn ${mode === "signup" ? "btn-primary" : ""}`}
-              style={{ flex: 1 }}
+              className={`seg-tab ${mode === "signup" ? "seg-tab-active" : ""}`}
               onClick={() => {
                 setMode("signup");
                 setError("");
@@ -197,26 +245,36 @@ export function AuthCard({
                   </div>
                 </div>
 
-                <div className="row-2">
-                  <div className="field">
-                    <label htmlFor="budget">Budget (₹)</label>
-                    <input
-                      id="budget"
-                      type="number"
-                      min={50}
-                      value={budget}
-                      onChange={(e) => setBudget(e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="field">
-                    <label htmlFor="allergens">Allergens</label>
-                    <input
-                      id="allergens"
-                      value={allergens}
-                      onChange={(e) => setAllergens(e.target.value)}
-                      placeholder="peanut, dairy"
-                    />
+                <div className="field">
+                  <label htmlFor="budget">Default Budget (₹)</label>
+                  <input
+                    id="budget"
+                    type="number"
+                    min={50}
+                    value={budget}
+                    onChange={(e) => setBudget(e.target.value)}
+                    required
+                  />
+                </div>
+
+                <div className="field">
+                  <label>Allergens to block</label>
+                  <div className="allergen-chips">
+                    {COMMON_ALLERGENS.map((item) => {
+                      const active = selectedAllergens.includes(item);
+                      return (
+                        <button
+                          key={item}
+                          type="button"
+                          className={`allergen-chip ${
+                            active ? "allergen-chip-on" : ""
+                          }`}
+                          onClick={() => toggleAllergen(item)}
+                        >
+                          {active ? `✓ ${item}` : item}
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -235,7 +293,7 @@ export function AuthCard({
             <button
               type="submit"
               className="btn btn-primary"
-              style={{ width: "100%", marginTop: 6, padding: "10px 14px" }}
+              style={{ width: "100%", marginTop: 6, padding: "11px 14px" }}
               disabled={busy}
             >
               {busy
@@ -245,6 +303,18 @@ export function AuthCard({
                   : "Create account & start ordering"}
             </button>
           </form>
+
+          <div className="divider-row">or</div>
+
+          <button
+            type="button"
+            className="btn"
+            style={{ width: "100%", padding: "10px 14px" }}
+            disabled={busy}
+            onClick={() => void handleQuickDemo()}
+          >
+            Instant Demo Login (Bengaluru · Veg · No Peanut · ₹600)
+          </button>
         </div>
       </div>
     </div>

@@ -177,52 +177,153 @@ select {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: radial-gradient(circle at top left, #fff0e6 0%, #f8f6f4 55%);
+  padding: 32px 24px;
+  background:
+    radial-gradient(circle at 12% 18%, rgba(255, 138, 76, 0.16), transparent 42%),
+    radial-gradient(circle at 88% 82%, rgba(249, 87, 28, 0.1), transparent 45%),
+    #f8f6f4;
 }
 
 .auth-grid {
-  max-width: 960px;
+  max-width: 1040px;
   width: 100%;
   display: grid;
-  grid-template-columns: 1.05fr 1fr;
-  gap: 28px;
+  grid-template-columns: 1.1fr 0.95fr;
+  gap: 40px;
   align-items: center;
 }
 
 @media (max-width: 820px) {
   .auth-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 }
 
+.hero-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brand-dark);
+  background: var(--brand-soft);
+  border: 1px solid #fed7aa;
+  padding: 5px 12px;
+  border-radius: 999px;
+  margin-bottom: 14px;
+}
+
 .auth-hero h1 {
-  font-size: 36px;
-  line-height: 1.12;
-  margin: 14px 0 12px;
+  font-size: 40px;
+  line-height: 1.1;
+  margin: 12px 0 14px;
   letter-spacing: -0.03em;
 }
 
 .auth-feature {
   display: flex;
   align-items: flex-start;
-  gap: 10px;
+  gap: 12px;
   margin-top: 12px;
-  font-size: 14px;
+  padding: 12px 14px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
   color: #3f3f46;
 }
 
 .auth-check {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
   background: var(--brand-soft);
   color: var(--brand);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
+  font-size: 12px;
   flex-shrink: 0;
+}
+
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 16px 40px rgba(24, 24, 27, 0.08);
+}
+
+.seg-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  background: #f3efe9;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 18px;
+}
+
+.seg-tab {
+  border: none;
+  background: transparent;
+  padding: 9px 12px;
+  border-radius: 9px;
+  font-weight: 600;
+  font-size: 13px;
+  color: #52525b;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.seg-tab-active {
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.allergen-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.allergen-chip {
+  border: 1px solid var(--border);
+  background: var(--surface-soft);
+  color: #52525b;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.allergen-chip-on {
+  background: var(--amber-soft);
+  border-color: #f59e0b;
+  color: var(--amber);
+}
+
+.divider-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 14px 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.divider-row::before,
+.divider-row::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
 }
 
 .field {
