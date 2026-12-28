@@ -52,7 +52,7 @@ export async function createGenieMcpTools(
   const tools: ToolSet = {
     search_restaurants: tool({
       description:
-        "Search restaurants by city, cuisine, veg-only, max price for two, min rating, max ETA, open status, or keyword.",
+        "Search restaurants by city, cuisine, veg-only, max priceForTwo (for TWO people, typically ₹400–₹950 — do NOT pass a single-dish budget as maxPrice), min rating, max ETA, open status, or keyword.",
       parameters: z.object({
         city: z.string().optional(),
         cuisine: z.string().optional(),

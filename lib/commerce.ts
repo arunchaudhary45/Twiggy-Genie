@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from "node:crypto";
 import { getDb } from "./db";
+import { ensureCatalogSeeded } from "./seed-catalog";
 import {
   HIGH_VALUE_ORDER_THRESHOLD,
   computeOrderStatus,
@@ -166,6 +167,7 @@ export async function searchRestaurants(
   now: Date = new Date()
 ): Promise<SafeRestaurantView[]> {
   const db = await getDb();
+  await ensureCatalogSeeded(db);
   const mongoFilter: Record<string, unknown> = {};
   if (filters.city) {
     mongoFilter.city = new RegExp(`^${escapeRegex(filters.city.trim())}$`, "i");
@@ -225,6 +227,7 @@ export async function getMenu(
   now: Date = new Date()
 ): Promise<{ restaurant: SafeRestaurantView; menu: SafeDishView[] }> {
   const db = await getDb();
+  await ensureCatalogSeeded(db);
   const restaurant = await db
     .collection<RestaurantDoc>("restaurants")
     .findOne({ id: restaurantId });
@@ -299,6 +302,7 @@ export async function addToCart(
   }
 
   const db = await getDb();
+  await ensureCatalogSeeded(db);
   const dish = await db.collection<DishDoc>("dishes").findOne({ id: input.dishId });
   if (!dish) {
     throw new CommerceError("NOT_FOUND", `Dish "${input.dishId}" not found.`, 404);

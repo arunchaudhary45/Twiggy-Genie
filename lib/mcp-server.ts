@@ -124,7 +124,7 @@ export function createTwiggyMcpServer(user: UserDoc): McpServer {
     {
       title: "Search Restaurants",
       description:
-        "Search restaurants by city, cuisine, veg-only, max price for two, min rating, max ETA, open status, or keyword. Returns safe fields only (no descriptions).",
+        "Search restaurants by city, cuisine, veg-only, max priceForTwo (for TWO people, typically ₹400–₹950 — do NOT pass a single-dish budget as maxPrice), min rating, max ETA, open status, or keyword. Returns safe fields only (no descriptions).",
       inputSchema: {
         city: z.string().optional(),
         cuisine: z.string().optional(),
