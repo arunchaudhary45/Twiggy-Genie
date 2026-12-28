@@ -27,6 +27,30 @@ function dietDotClass(diet: string): string {
   return "diet-dot diet-dot-veg";
 }
 
+function formatToolBadge(
+  toolName: string,
+  state: string,
+  res: Record<string, unknown> | null,
+  isErr: boolean
+): string {
+  if (state !== "result") return "Running...";
+  if (isErr) return `Blocked (${String(res?.code ?? "error")})`;
+  if (toolName === "search_restaurants" && Array.isArray(res?.restaurants)) {
+    const n = res.restaurants.length;
+    return n === 0 ? "0 found" : `${n} found`;
+  }
+  if (toolName === "get_menu" && Array.isArray(res?.menu)) {
+    return `${res.menu.length} dishes`;
+  }
+  if (toolName === "preview_order" && typeof res?.totalAmount === "number") {
+    return `Preview ₹${res.totalAmount}`;
+  }
+  if ((toolName === "place_order" || toolName === "track_order" || toolName === "cancel_order") && res?.order && typeof res.order === "object") {
+    return String((res.order as { status?: string }).status ?? "Done");
+  }
+  return "Done";
+}
+
 export function ChatMessageBody({
   content,
   toolInvocations,
@@ -233,11 +257,7 @@ export function ChatMessageBody({
                       MCP: <code>{inv.toolName}</code>
                     </span>
                     <span>
-                      {inv.state === "result"
-                        ? isErr
-                          ? `Blocked (${String(res?.code ?? "error")})`
-                          : "Done"
-                        : "Running..."}
+                      {formatToolBadge(inv.toolName, inv.state, res, isErr)}
                     </span>
                   </summary>
                   <pre>
